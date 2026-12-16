@@ -1,37 +1,56 @@
-import { VolumeOffIcon, VolumeUpIcon } from "../Icons";
-import { Colors } from "../../models/classNames";
-import { useAtom, useAtomValue } from "jotai";
-import { onSoundAtom, timerStateMachineAtom } from "../../appStates";
-import { TimerStateEnum } from "../../models/timerState";
+import { useAtomValue, useSetAtom } from "jotai";
+import { selectAtom } from "jotai/utils";
+import { Volume2, VolumeX } from "lucide-react";
+import type { JSX } from "react/jsx-runtime";
+import { timerStateAtom, userSettingsAtom } from "../../atoms";
+import { setOnSound, UserSettingsRepository } from "../../models/userSettings";
+import { GhostSuccessButton, GhostWarningButton } from "../components/Button";
 
-const SoundToggleButton = ({
-    className,
-}: {
-    className?: string;
-}): JSX.Element => {
-    const [onSound, setOnSound] = useAtom(onSoundAtom);
-    const timerStateMachine = useAtomValue(timerStateMachineAtom);
-    const enable = timerStateMachine.currentState() === TimerStateEnum.start;
-
-    const handleClick = (): void => {
-        if (!enable) return;
-
-        setOnSound(!onSound);
-    };
-
-    return (
-        <button className={className} onClick={handleClick}>
-            {onSound ? (
-                <VolumeUpIcon
-                    className={`h-8 w-8 transition ${enable ? Colors.fillGreen500_hover300 : Colors.fillNeutral300_dark700}`}
-                />
-            ) : (
-                <VolumeOffIcon
-                    className={`h-8 w-8 transition ${enable ? Colors.fillOrange500_hover300 : Colors.fillNeutral300_dark700}`}
-                />
-            )}
-        </button>
-    );
+export const SoundToggleButton = (): JSX.Element => {
+  return (
+    <>
+      <MuteButton />
+      <UnmuteButton />
+    </>
+  );
 };
 
-export default SoundToggleButton;
+/* -------------------------------------------------------------------------- */
+
+const onSoundAtom = selectAtom(userSettingsAtom, (v) => v.onSound);
+
+const MuteButton = (): JSX.Element | null => {
+  const setUserSettings = useSetAtom(userSettingsAtom);
+  const timerState = useAtomValue(timerStateAtom);
+  const onSound = useAtomValue(onSoundAtom);
+
+  const handleClick = (): void => {
+    setUserSettings((v) => setOnSound(v, true, new UserSettingsRepository()));
+  };
+
+  if (onSound) return null;
+  return (
+    <GhostWarningButton disabled={timerState !== "standby"} onClick={handleClick}>
+      <VolumeX />
+    </GhostWarningButton>
+  );
+};
+
+/* -------------------------------------------------------------------------- */
+
+const UnmuteButton = (): JSX.Element | null => {
+  const setUserSettings = useSetAtom(userSettingsAtom);
+  const timerState = useAtomValue(timerStateAtom);
+  const onSound = useAtomValue(onSoundAtom);
+
+  const handleClick = (): void => {
+    setUserSettings((v) => setOnSound(v, false, new UserSettingsRepository()));
+  };
+
+  if (!onSound) return null;
+  return (
+    <GhostSuccessButton disabled={timerState !== "standby"} onClick={handleClick}>
+      <Volume2 />
+    </GhostSuccessButton>
+  );
+};

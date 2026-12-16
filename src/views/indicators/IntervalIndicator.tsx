@@ -1,55 +1,49 @@
 import { useAtomValue } from "jotai";
-import { Colors } from "../../models/classNames";
-import { CustomCircularProgress } from "../CustomMUI";
-import { intervalCurrentSecAtom, intervalProgressAtom } from "../../appStates";
+import { selectAtom } from "jotai/utils";
+import type { JSX } from "react/jsx-runtime";
+import { prevTimerDataAtom, timerDataAtom } from "../../atoms";
+import { RadialProgress } from "../components/RadialProgress";
 
-const IntervalIndicator = (): JSX.Element => {
-    return (
-        <div className="relative">
-            <GrayCircle />
-            <CircularProgress />
-            <IntervalValue />
-        </div>
-    );
+export const IntervalIndicator = (): JSX.Element => {
+  return (
+    <div className="relative">
+      <IntervalTimeProgress />
+      <IntervalRemainingTime />
+    </div>
+  );
 };
 
-export default IntervalIndicator;
+/* -------------------------------------------------------------------------- */
 
-const GrayCircle = (): JSX.Element => {
-    return (
-        <div
-            className={`h-[160px] w-[160px] rounded-full border-[7px] ${Colors.borderNeutral300_dark700}`}
-        />
-    );
+const prevIntervalTimeProgressAtom = selectAtom(prevTimerDataAtom, (v) => v.intervalTimeProgress);
+const intervalTimeProgressAtom = selectAtom(timerDataAtom, (v) => v.intervalTimeProgress);
+
+const IntervalTimeProgress = (): JSX.Element => {
+  const prevIntervalTimeProgress = useAtomValue(prevIntervalTimeProgressAtom);
+  const intervalTimeProgress = useAtomValue(intervalTimeProgressAtom);
+  const enableAnimation = intervalTimeProgress >= prevIntervalTimeProgress;
+
+  return (
+    <RadialProgress
+      className={`text-primary radial-progress-soft-flat ${enableAnimation ? "duration-100" : "duration-0"}`}
+      value={intervalTimeProgress}
+      size={160}
+    />
+  );
 };
 
-const CircularProgress = (): JSX.Element => {
-    const intervalProgress = useAtomValue(intervalProgressAtom);
+/* -------------------------------------------------------------------------- */
 
-    return (
-        <div className={`${Colors.textBlue500}`}>
-            <CustomCircularProgress
-                className="absolute inset-0"
-                variant="determinate"
-                value={intervalProgress}
-                size={160}
-                thickness={2}
-            />
-        </div>
-    );
-};
+const intervalRemainingTimeAtom = selectAtom(timerDataAtom, (v) => v.intervalRemainingTime);
 
-const IntervalValue = (): JSX.Element => {
-    const intervalCurrentSec = useAtomValue(intervalCurrentSecAtom);
+const IntervalRemainingTime = (): JSX.Element => {
+  const intervalRemainingTime = useAtomValue(intervalRemainingTimeAtom);
+  const [minute, second] = intervalRemainingTime.split(".");
 
-    return (
-        <p className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-6xl">
-            {intervalCurrentSec.substring(0, 2)}
-            <span
-                className={`absolute bottom-0.5 text-lg ${Colors.textNeutral300_dark700}`}
-            >
-                {intervalCurrentSec.substring(2, 4)}
-            </span>
-        </p>
-    );
+  return (
+    <div className="absolute top-1/2 left-1/2 -translate-1/2 text-6xl">
+      {minute}
+      <span className="text-base-300 absolute bottom-0.5 text-lg">{second}</span>
+    </div>
+  );
 };

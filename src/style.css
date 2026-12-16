@@ -1,11 +1,84 @@
+@import "tailwindcss";
+
 .michroma-regular {
-    font-family: "Michroma", sans-serif;
-    font-weight: 400;
-    font-style: normal;
+  font-family: "Michroma", sans-serif;
+  font-weight: 400;
+  font-style: normal;
 }
 
 .share-tech-mono-regular {
-    font-family: "Share Tech Mono", monospace;
-    font-weight: 400;
-    font-style: normal;
+  font-family: "Share Tech Mono", monospace;
+  font-weight: 400;
+  font-style: normal;
+}
+
+@plugin "daisyui" {
+  themes:
+    light --default,
+    dark --prefersdark;
+}
+
+@plugin "daisyui/theme" {
+  name: "light";
+  default: true;
+  prefersdark: false;
+  color-scheme: "light";
+  --color-base-100: var(--color-white);
+  --color-base-200: var(--color-neutral-100);
+  --color-base-300: var(--color-neutral-200);
+  --color-base-content: var(--color-neutral-900);
+  --color-primary: var(--color-blue-500);
+  --color-primary-content: var(--color-neutral-100);
+  --color-success: var(--color-green-500);
+  --color-success-content: var(--color-neutral-100);
+  --color-warning: var(--color-amber-500);
+  --color-warning-content: var(--color-neutral-100);
+  --radius-selector: calc(infinity * 1px);
+  --radius-field: calc(infinity * 1px);
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "dark";
+  default: false;
+  prefersdark: true;
+  color-scheme: "dark";
+  --color-base-100: var(--color-neutral-900);
+  --color-base-200: var(--color-neutral-700);
+  --color-base-300: var(--color-neutral-700);
+  --color-base-content: var(--color-neutral-100);
+  --color-primary: var(--color-blue-500);
+  --color-primary-content: var(--color-neutral-100);
+  --color-success: var(--color-green-500);
+  --color-success-content: var(--color-neutral-100);
+  --color-warning: var(--color-amber-500);
+  --color-warning-content: var(--color-neutral-100);
+  --radius-selector: calc(infinity * 1px);
+  --radius-field: calc(infinity * 1px);
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@layer utilities {
+  .radial-progress-flat::before {
+    background: conic-gradient(currentColor var(--radialprogress), transparent 0);
+  }
+  .radial-progress-flat::after {
+    background: transparent;
+  }
+  .radial-progress-soft-flat::before {
+    background: conic-gradient(currentColor var(--radialprogress), var(--color-base-300) 0);
+  }
+  .radial-progress-soft-flat::after {
+    background: transparent;
+  }
 }

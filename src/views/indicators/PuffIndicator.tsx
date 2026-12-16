@@ -1,49 +1,47 @@
-import { Colors, Fonts } from "../../models/classNames";
-import { CustomLinearProgress } from "../CustomMUI";
 import { useAtomValue } from "jotai";
-import { intervalLapsAtom, maxPuff } from "../../appStates";
-import { MaxPuff } from "../../models/dataClasses";
+import { selectAtom } from "jotai/utils";
+import { useEffect, type RefObject } from "react";
+import type { JSX } from "react/jsx-runtime";
+import { prevTimerDataAtom, timerDataAtom, userSettingsAtom } from "../../atoms";
+import { LinearProgress } from "../components/LinearProgress";
 
-const PuffIndicator = (): JSX.Element => {
-    return (
-        <div className="relative">
-            <LinearProgress />
-            <PuffValue />
-        </div>
-    );
+type Audio = RefObject<HTMLAudioElement | null>;
+
+export const PuffIndicator = ({ audio }: { audio: Audio }): JSX.Element => {
+  return (
+    <div className="flex flex-col gap-1">
+      <PuffCount audio={audio} />
+      <PuffCountProgress />
+    </div>
+  );
 };
 
-export default PuffIndicator;
+/* -------------------------------------------------------------------------- */
 
-const LinearProgress = (): JSX.Element => {
-    const intervalLaps = useAtomValue(intervalLapsAtom);
-    const validMaxPuff = maxPuff.match(
-        (v) => v.value,
-        () => MaxPuff.minValue,
-    );
+const prevPuffCountAtom = selectAtom(prevTimerDataAtom, (v) => v.puffCount);
+const puffCountAtom = selectAtom(timerDataAtom, (v) => v.puffCount);
+const maxPuffAtom = selectAtom(timerDataAtom, (v) => v.maxPuff);
+const onSoundAtom = selectAtom(userSettingsAtom, (v) => v.onSound);
 
-    return (
-        <div className={`${Colors.textBlue500} ${Colors.bgNeutral300_dark700}`}>
-            <CustomLinearProgress
-                variant="determinate"
-                value={(intervalLaps / validMaxPuff) * 100}
-            />
-        </div>
-    );
+const PuffCount = ({ audio }: { audio: Audio }): JSX.Element => {
+  const prevPuffCount = useAtomValue(prevPuffCountAtom);
+  const puffCount = useAtomValue(puffCountAtom);
+  const maxPuff = useAtomValue(maxPuffAtom);
+  const onSound = useAtomValue(onSoundAtom);
+
+  useEffect(() => {
+    if (onSound && prevPuffCount < puffCount) void audio.current?.play();
+  }, [audio, onSound, prevPuffCount, puffCount]);
+
+  return <p className="text-xs">{`${puffCount}/${maxPuff} puff`}</p>;
 };
 
-const PuffValue = (): JSX.Element => {
-    const intervalLaps = useAtomValue(intervalLapsAtom);
-    const validMaxPuff = maxPuff.match(
-        (v) => v.value,
-        () => MaxPuff.minValue,
-    );
+/* -------------------------------------------------------------------------- */
 
-    return (
-        <p
-            className={`absolute bottom-2 left-0 text-xs ${Fonts.michromaRegular} `}
-        >
-            {`${intervalLaps}/${validMaxPuff} puff`}
-        </p>
-    );
+const puffCountProgressAtom = selectAtom(timerDataAtom, (v) => v.puffCountProgress);
+
+const PuffCountProgress = (): JSX.Element => {
+  const puffCountProgress = useAtomValue(puffCountProgressAtom);
+
+  return <LinearProgress value={puffCountProgress} />;
 };

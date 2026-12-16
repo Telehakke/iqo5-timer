@@ -22,7 +22,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+!.vscode/
+!.vscode/settings.json
+!.vscode/extensions.json
+.vitest/
 
 *.mp3
 github-mark.svg
 github-mark-white.svg
+

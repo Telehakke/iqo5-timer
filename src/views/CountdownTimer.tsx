@@ -1,39 +1,40 @@
 import { useRef } from "react";
-import SoundToggleButton from "./buttons/SoundToggleButton";
-import IntervalIndicator from "./indicators/IntervalIndicator";
+import type { JSX } from "react/jsx-runtime";
 import alarm from "../assets/alarm.mp3";
-import { Fonts } from "../models/classNames";
-import TimeIndicator from "./indicators/TimeIndicator";
-import PuffIndicator from "./indicators/PuffIndicator";
-import ControlButton from "./buttons/ControlButton";
-import ResetButton from "./buttons/ResetButton";
+import { Fonts } from "../utils/fonts";
+import { ControlButton } from "./buttons/ControlButton";
+import { ResetButton } from "./buttons/ResetButton";
+import { SoundToggleButton } from "./buttons/SoundToggleButton";
+import { CountdownIndicator } from "./indicators/CountdownIndicator";
+import { IntervalIndicator } from "./indicators/IntervalIndicator";
+import { PuffIndicator } from "./indicators/PuffIndicator";
+import { Settings } from "./settings/Settings";
 
-const CountdownTimer = (): JSX.Element => {
-    const audio = useRef<HTMLAudioElement | null>(null);
+export const CountdownTimer = ({ className }: { className: string }): JSX.Element => {
+  const audio = useRef<HTMLAudioElement | null>(null);
 
-    return (
-        <div className="space-y-4">
-            <div className={`${Fonts.shareTechMonoRegular} space-y-2`}>
-                <div className="relative grid justify-center">
-                    <TimeIndicator />
-                    <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-                        <IntervalIndicator />
-                    </div>
-                </div>
-                <div className="mx-auto max-w-80">
-                    <PuffIndicator />
-                </div>
-            </div>
-            <div className="grid justify-center">
-                <div className="relative flex gap-4">
-                    <ControlButton audio={audio} />
-                    <ResetButton />
-                    <SoundToggleButton className="absolute -right-12 top-0" />
-                </div>
-            </div>
-            <audio src={alarm} ref={audio} />
+  return (
+    <div className={`flex flex-col gap-4 ${className}`}>
+      <div className="flex flex-col gap-2">
+        <div className={`relative mx-auto w-max ${Fonts.shareTechMonoRegular}`}>
+          <CountdownIndicator />
+          <div className="absolute top-1/2 left-1/2 -translate-1/2">
+            <IntervalIndicator />
+          </div>
         </div>
-    );
+        <div className="">
+          <PuffIndicator audio={audio} />
+        </div>
+      </div>
+      <div className="flex items-start justify-between">
+        <div className="flex gap-4">
+          <ControlButton />
+          <ResetButton />
+        </div>
+        <SoundToggleButton />
+      </div>
+      <Settings />
+      <audio src={alarm} ref={audio} />
+    </div>
+  );
 };
-
-export default CountdownTimer;

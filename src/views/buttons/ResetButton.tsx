@@ -1,52 +1,26 @@
-import { useSetAtom } from "jotai";
-import {
-    canSoundAtom,
-    currentTimeAtom,
-    intervalCounter,
-    intervalCurrentSecAtom,
-    intervalLapsAtom,
-    intervalProgressAtom,
-    timeCounter,
-    timeProgressAtom,
-    timer,
-    timerStateMachineAtom,
-} from "../../appStates";
-import RoundedButton from "./RoundedButton";
-import { RestartAltIcon } from "../Icons";
-import { Colors } from "../../models/classNames";
+import { atom, useSetAtom } from "jotai";
+import { RotateCcw } from "lucide-react";
+import type { JSX } from "react/jsx-runtime";
+import { countdownTimerAtom, timerDataAtom, timerStateAtom, userSettingsAtom } from "../../atoms";
+import { createTimerData } from "../../models/timerData";
+import { createCurrentMsec } from "../../models/valueObjects/currentMsec";
+import { OutlineButton } from "../components/Button";
 
-const ResetButton = (): JSX.Element => {
-    const setCurrentTime = useSetAtom(currentTimeAtom);
-    const setTimeProgress = useSetAtom(timeProgressAtom);
-    const setIntervalCurrentSec = useSetAtom(intervalCurrentSecAtom);
-    const setIntervalProgress = useSetAtom(intervalProgressAtom);
-    const setIntervalLaps = useSetAtom(intervalLapsAtom);
-    const setCanSound = useSetAtom(canSoundAtom);
+export const ResetButton = (): JSX.Element => {
+  const handleClick = useSetAtom(handleClickAtom);
 
-    const setTimerStateMachine = useSetAtom(timerStateMachineAtom);
-
-    const handleClick = (): void => {
-        setTimerStateMachine((v) => v.reset());
-        timer.reset();
-        setCurrentTime(timeCounter.currentTime());
-        setTimeProgress(timeCounter.progress());
-        setIntervalCurrentSec(intervalCounter.currentZeroPaddingSec());
-        setIntervalProgress(intervalCounter.progress());
-        setIntervalLaps(intervalCounter.getLaps());
-        setCanSound(intervalCounter.canSound);
-    };
-
-    return (
-        <RoundedButton
-            text="Reset"
-            icon={
-                <RestartAltIcon
-                    className={`mx-auto h-6 w-6 ${Colors.fillNeutral900_dark100}`}
-                />
-            }
-            onClick={handleClick}
-        />
-    );
+  return (
+    <OutlineButton label="Reset" onClick={handleClick}>
+      <RotateCcw />
+    </OutlineButton>
+  );
 };
 
-export default ResetButton;
+/* -------------------------------------------------------------------------- */
+
+const handleClickAtom = atom(null, (get, set) => {
+  set(timerStateAtom, "standby");
+  const { maxMsec, maxPuff } = get(userSettingsAtom);
+  set(timerDataAtom, createTimerData(maxMsec, createCurrentMsec(0, maxMsec), maxPuff));
+  get(countdownTimerAtom).end();
+});
